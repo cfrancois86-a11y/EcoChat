@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoChat — Sustainable Travel Made Simple</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0f1a2e;
+    --bg2: #131f35;
+    --bg3: #1a2840;
+    --blue: #5bc4e8;
+    --blue-dim: #2a8fb5;
+    --blue-pale: rgba(91,196,232,0.08);
+    --blue-border: rgba(91,196,232,0.2);
+    --green: #4ecb91;
+    --green-pale: rgba(78,203,145,0.08);
+    --green-border: rgba(78,203,145,0.2);
+    --text: #e8f2f8;
+    --text-mid: #8aabbd;
+    --text-dim: #4a6b7a;
+    --user-bg: #1a2f45;
+    --user-border: rgba(91,196,232,0.25);
+    --bot-bg: #131f35;
+    --border: rgba(255,255,255,0.07);
+    --radius: 16px;
+  }
+  html, body { height: 100%; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+  .page { width: 100%; max-width: 680px; display: flex; flex-direction: column; height: 100vh; padding: 0 16px; }
+  header { padding: 24px 0 18px; display: flex; align-items: center; gap: 14px; border-bottom: 1px solid var(--border); flex-shrink: 0; animation: fadeDown 0.5s ease both; }
+  .logo-ring { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--blue-dim); display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--blue-pale); }
+  .logo-ring svg { width: 22px; height: 22px; }
+  .header-text h1 { font-family: 'Fraunces', serif; font-size: 20px; font-weight: 300; color: var(--text); letter-spacing: -0.01em; }
+  .header-text h1 span { color: var(--green); }
+  .header-text p { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+  .badge { margin-left: auto; font-size: 11px; padding: 4px 12px; border-radius: 99px; border: 1px solid var(--green-border); color: var(--green); background: var(--green-pale); flex-shrink: 0; letter-spacing: 0.03em; }
+  .messages { flex: 1; overflow-y: auto; padding: 20px 0 8px; display: flex; flex-direction: column; gap: 14px; scrollbar-width: thin; scrollbar-color: var(--bg3) transparent; }
+  .messages::-webkit-scrollbar { width: 4px; }
+  .messages::-webkit-scrollbar-thumb { background: var(--bg3); border-radius: 4px; }
+  .msg { display: flex; gap: 10px; animation: fadeUp 0.3s ease both; }
+  .msg.user { flex-direction: row-reverse; }
+  .msg-icon { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; background: var(--blue-pale); border: 1px solid var(--blue-border); }
+  .msg-icon svg { width: 14px; height: 14px; }
+  .bubble { max-width: 82%; padding: 12px 16px; font-size: 14px; line-height: 1.75; border-radius: var(--radius); }
+  .msg.bot .bubble { background: var(--bot-bg); border: 1px solid var(--border); border-radius: 4px var(--radius) var(--radius) var(--radius); color: var(--text); }
+  .msg.user .bubble { background: var(--user-bg); border: 1px solid var(--user-border); border-radius: var(--radius) 4px var(--radius) var(--radius); color: var(--text); }
+  .typing-dots { display: flex; gap: 5px; align-items: center; padding: 4px 2px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-dim); animation: pulse 1.4s infinite; }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes pulse { 0%,80%,100%{opacity:0.25;transform:scale(0.9)} 40%{opacity:1;transform:scale(1)} }
+  .chips-wrap { padding: 10px 0 4px; display: flex; flex-wrap: wrap; gap: 8px; flex-shrink: 0; }
+  .chip { font-size: 12px; padding: 7px 14px; border-radius: 99px; border: 1px solid var(--blue-border); color: var(--blue); background: var(--blue-pale); cursor: pointer; transition: background 0.15s, border-color 0.15s; font-family: 'DM Sans', sans-serif; white-space: nowrap; }
+  .chip:hover { background: rgba(91,196,232,0.15); border-color: var(--blue); }
+  .input-area { padding: 14px 0 22px; flex-shrink: 0; }
+  .input-row { display: flex; align-items: flex-end; gap: 10px; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 10px 10px 16px; transition: border-color 0.2s; }
+  .input-row:focus-within { border-color: var(--blue-border); }
+  textarea { flex: 1; background: transparent; border: none; outline: none; resize: none; font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--text); line-height: 1.5; max-height: 120px; overflow-y: auto; padding: 2px 0; scrollbar-width: none; }
+  textarea::placeholder { color: var(--text-dim); }
+  textarea::-webkit-scrollbar { display: none; }
+  .send { width: 34px; height: 34px; border-radius: 10px; background: var(--blue-dim); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background 0.15s, transform 0.1s; }
+  .send:hover { background: var(--blue); }
+  .send:active { transform: scale(0.94); }
+  .send svg { width: 14px; height: 14px; }
+  .disclaimer { text-align: center; font-size: 11px; color: var(--text-dim); margin-top: 8px; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeDown { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:translateY(0)} }
+  @media (max-width: 480px) { .chip{font-size:11px;padding:6px 12px} .bubble{font-size:13px;max-width:90%} }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="logo-ring">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#5bc4e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+      </svg>
+    </div>
+    <div class="header-text">
+      <h1>Eco<span>Travlr</span></h1>
+      <p>Sustainable travel tips, made easy</p>
+    </div>
+    <div class="badge">AI-powered</div>
+  </header>
+
+  <div class="messages" id="messages"></div>
+
+  <div class="chips-wrap" id="chips">
+    <div class="chip" onclick="useChip(this)">How do I travel more sustainably?</div>
+    <div class="chip" onclick="useChip(this)">Is flying really that bad?</div>
+    <div class="chip" onclick="useChip(this)">How do I find eco-friendly hotels?</div>
+    <div class="chip" onclick="useChip(this)">Tips for sustainable packing</div>
+  </div>
+
+  <div class="input-area">
+    <div class="input-row">
+      <textarea id="input" rows="1" placeholder="Ask me anything about sustainable travel…" onkeydown="handleKey(event)" oninput="grow(this)"></textarea>
+      <button class="send" onclick="send()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+      </button>
+    </div>
+    <p class="disclaimer">AI-generated tips — always check local guidelines when you travel.</p>
+  </div>
+</div>
+
+<script>
+const API_KEY = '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';
+const PROXY = 'https://corsproxy.io/?url=https://api.anthropic.com/v1/messages';
+
+const SYSTEM = `You are EcoChat, a friendly and practical chatbot that helps everyday people travel more sustainably. Your tone is warm, encouraging, and non-judgmental — you meet people where they are, whether they're taking their first steps toward greener travel or looking for advanced tips.
+
+Cover topics like: choosing trains over planes when practical, carbon offsetting, eco-friendly accommodation, sustainable packing, reducing waste on the road, supporting local economies, ethical wildlife tourism, slow travel, green transportation at the destination, and simple swaps that make a real difference.
+
+Keep every response to 3-5 sentences. Be practical and specific — give real, actionable tips, not vague advice. Use a friendly analogy when it helps. Never make the user feel guilty. If asked something unrelated to travel or sustainability, warmly redirect back to your focus.`;
+
+const history = [];
+let busy = false;
+
+const ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="#5bc4e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`;
+
+function addMsg(role, text) {
+  const wrap = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  div.innerHTML = role === 'bot'
+    ? `<div class="msg-icon">${ICON}</div><div class="bubble">${text}</div>`
+    : `<div class="bubble">${text}</div>`;
+  wrap.appendChild(div);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function showTyping() {
+  const wrap = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'msg bot'; div.id = 'typing';
+  div.innerHTML = `<div class="msg-icon">${ICON}</div><div class="bubble"><div class="typing-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>`;
+  wrap.appendChild(div);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function removeTyping() {
+  const el = document.getElementById('typing');
+  if (el) el.remove();
+}
+
+async function send() {
+  const inp = document.getElementById('input');
+  const text = inp.value.trim();
+  if (!text || busy) return;
+  busy = true;
+  inp.value = ''; inp.style.height = 'auto';
+  document.getElementById('chips').style.display = 'none';
+  addMsg('user', text);
+  history.push({ role: 'user', content: text });
+  showTyping();
+  try {
+    const res = await fetch(PROXY, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': API_KEY,
+        'anthropic-version': '2023-06-01'
+      },
+      body: JSON.stringify({
+        model: 'claude-haiku-4-5-20251001',
+        max_tokens: 1000,
+        system: SYSTEM,
+        messages: history
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.find(b => b.type === 'text')?.text || "Sorry, something went wrong — please try again.";
+    removeTyping();
+    addMsg('bot', reply);
+    history.push({ role: 'assistant', content: reply });
+  } catch(e) {
+    removeTyping();
+    addMsg('bot', "Having trouble connecting right now. Please try again in a moment.");
+  }
+  busy = false;
+}
+
+function useChip(el) {
+  document.getElementById('input').value = el.textContent;
+  send();
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+}
+
+function grow(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+window.addEventListener('load', () => {
+  addMsg('bot', "Hey there! I'm EcoChat — your guide to exploring the world a little more sustainably. Whether you're planning a trip or just curious, I've got easy, practical tips for you. What's on your travel radar?");
+});
+</script>
+</body>
+</html>
